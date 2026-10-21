@@ -43,5 +43,8 @@
     },
     "Pensativo": {
         "imagem": "imagens/pensativo.jpg"
+    },
+    "posso falar": {
+        "imagem": "imagens/ei-posso-falar.jpg"
     }
 }

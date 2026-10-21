@@ -41,8 +41,10 @@ def carregar_imagens_gestos():
 
     imagens_gestos = {}
 
+    from gestos_custom import resolver_arquivo_imagem
+
     for nome_gesto, dados in gestos_cadastrados.items():
-        caminho_imagem = dados["imagem"]
+        caminho_imagem = resolver_arquivo_imagem(dados["imagem"])
         imagem = cv2.imread(caminho_imagem)
 
         if imagem is not None:
@@ -95,6 +97,18 @@ class ExibidorImagem:
 
     def tem_imagem(self, gesto):
         return gesto in self.imagens_gestos
+
+    def recarregar_imagens_gestos(self):
+        novas = carregar_imagens_gestos()
+        largura, altura = TAMANHO_JANELA_IMAGEM
+
+        for nome, imagem in novas.items():
+            self.imagens_gestos[nome] = ajustar_ao_tamanho(
+                imagem, largura, altura
+            )
+
+    def encerrar(self):
+        cv2.destroyWindow(JANELA_IMAGEM)
 
     def mostrar(self, imagem):
         cv2.imshow(JANELA_IMAGEM, imagem)

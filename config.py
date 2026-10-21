@@ -2,6 +2,13 @@
 CAMINHO_MODELO_ROSTO = "models/face_landmarker.task"
 CAMINHO_MODELO_MAOS = "models/hand_landmarker.task"
 CAMINHO_GESTOS = "gestos.json"
+CAMINHO_GESTOS_MAO_CUSTOM = "gestos_mao_custom.json"
+
+# Gravacao de gestos customizados (somente mao)
+SEGUNDOS_ESPERA_GRAVACAO = 1
+FRAMES_AMOSTRA_GRAVACAO = 15
+FRACAO_FRAMES_COM_MAO = 0.8
+LIMITE_DISTANCIA_GESTO_CUSTOM = 0.22
 
 # Imagem mostrada quando nenhum gesto cadastrado e reconhecido
 CAMINHO_IMAGEM_PADRAO = "imagens/macaco-olhar-perdido.png"
@@ -38,3 +45,8 @@ POSICAO_JANELA_IMAGEM = (680, 50)
 
 # Quantos frames seguidos o gesto precisa aparecer para trocar a imagem
 FRAMES_PARA_CONFIRMAR = 5
+
+# Preview embutido nas abas da interface
+PREVIEW_LARGURA = 640
+PREVIEW_ALTURA = 480
+INTERVALO_PREVIEW_MS = 33

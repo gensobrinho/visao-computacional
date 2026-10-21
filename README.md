@@ -101,9 +101,12 @@ pip install -r requirements.txt
 python main.py
 ```
 
-| Tecla | Ação |
-|---|---|
-| `q` | Fecha o programa. A janela da câmera precisa estar em foco. |
+Abre uma janela com duas abas; **em ambas** a webcam aparece na própria interface:
+
+- **Ao vivo:** pré-visualização contínua. Use **Iniciar detecção** / **Parar detecção** para reconhecer gestos (a janela do meme continua separada).
+- **Gravar gesto:** mesma pré-visualização, botão **Gravar gesto** (espera 1 s e captura a pose de **uma mão**), depois formulário com **nome do gesto** e **nome do arquivo de imagem** (ex.: `meu-meme.png`, relativo à pasta `imagens/`).
+
+Os gestos gravados ficam em `gestos_mao_custom.json`; a ligação com a imagem, em `gestos.json`. Coloque o arquivo de imagem em `imagens/` se ainda não existir e reinicie a detecção ao vivo para carregar a nova imagem.
 
 ---
 
@@ -111,7 +114,14 @@ python main.py
 
 ```
 expression-lab/
-├── main.py             # Ponto de entrada: configura o MediaPipe e roda o loop da câmera
+├── main.py             # Ponto de entrada: abre a interface com abas
+├── ui_app.py           # Abas "Ao vivo" e "Gravar gesto" (preview embutido)
+├── deteccao.py         # MediaPipe e processamento de cada frame ao vivo
+├── camera_util.py      # Abertura da webcam (DirectShow + fallback)
+├── preview_ui.py       # Converte frames OpenCV para o Tkinter
+├── gravacao.py         # Captura da pose da mão para gestos customizados
+├── gestos_custom.py    # Templates, matcher e persistência dos gestos customizados
+├── gestos_mao_custom.json  # Poses gravadas (somente mão)
 ├── config.py           # Todas as configurações: caminhos, limites e janelas
 ├── gestos.py           # Gestos de uma mão: dedos esticados/dobrados e classificação
 ├── rosto.py            # Dados do rosto (boca, queixo, testa) e expressões

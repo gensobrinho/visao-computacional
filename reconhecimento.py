@@ -3,6 +3,7 @@ import math
 from config import DISTANCIA_MAO_CABECA, DISTANCIA_MAO_ROSTO
 from desenho import para_pixels
 from gestos import classificar_gesto
+from gestos_custom import reconhecer_gesto_custom
 from rosto import boca_aberta, classificar_expressao
 
 
@@ -95,7 +96,13 @@ def reconhecer_gesto(maos, info_rosto, largura, altura):
             return "Kojima cinema"
 
 
-    #2 - mao enconstando no rosto
+    #2 - gestos customizados (somente uma mao; antes dos gestos fixos)
+    gesto_custom = reconhecer_gesto_custom(maos)
+
+    if gesto_custom is not None:
+        return gesto_custom
+
+    #3 - mao enconstando no rosto
     if info_rosto is not None:
         for mao, gesto_mao in zip(maos, gestos_maos):
             gesto = gesto_perto_do_rosto(
@@ -105,14 +112,13 @@ def reconhecer_gesto(maos, info_rosto, largura, altura):
             if gesto is not None:
                 return gesto
 
-
-    #3 - gesto de uma mao so
+    #4 - gesto de uma mao so
     for gesto_mao in gestos_maos:
         if gesto_mao in GESTOS_DE_UMA_MAO:
             return gesto_mao
 
 
-    #4 - expressao facial
+    #5 - expressao facial
     if info_rosto is not None:
         expressao = classificar_expressao(info_rosto)
 
@@ -120,7 +126,7 @@ def reconhecer_gesto(maos, info_rosto, largura, altura):
             return expressao
 
 
-    #5 - sem gesto com a mao
+    #6 - sem gesto com a mao
     if gestos_maos:
         return gestos_maos[0]
 

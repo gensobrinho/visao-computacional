@@ -7,3 +7,6 @@ opencv-contrib-python==5.0.0.93
 
 # Manipulacao das imagens (fundo da janela de exibicao)
 numpy==2.5.3
+
+# Preview da webcam na aba "Gravar gesto" (tkinter)
+Pillow>=10.0.0
