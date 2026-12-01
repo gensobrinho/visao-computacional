@@ -114,7 +114,10 @@ class AbaGravarGesto(ttk.Frame):
         )
         self.video.pack(padx=12, pady=12)
 
-        self.status = ttk.Label(self, text="Posicione uma mão na câmera.")
+        self.status = ttk.Label(
+            self,
+            text="Posicione uma ou duas mãos na câmera (o gesto salva com 1 ou 2 mãos).",
+        )
         self.status.pack(padx=12, pady=(0, 8))
 
         self.botao_gravar = ttk.Button(

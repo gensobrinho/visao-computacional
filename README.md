@@ -104,7 +104,7 @@ python main.py
 Abre uma janela com duas abas; **em ambas** a webcam aparece na própria interface:
 
 - **Ao vivo:** pré-visualização contínua. Use **Iniciar detecção** / **Parar detecção** para reconhecer gestos (a janela do meme continua separada).
-- **Gravar gesto:** mesma pré-visualização, botão **Gravar gesto** (espera 1 s e captura a pose de **uma mão**), depois formulário com **nome do gesto** e **nome do arquivo de imagem** (ex.: `meu-meme.png`, relativo à pasta `imagens/`).
+- **Gravar gesto:** mesma pré-visualização, botão **Gravar gesto** (espera 1 s e captura a pose com **uma ou duas mãos** — usa 2 mãos se ambas ficarem visíveis na amostra), depois formulário com **nome do gesto** e **nome do arquivo de imagem** (ex.: `meu-meme.png`, relativo à pasta `imagens/`).
 
 Os gestos gravados ficam em `gestos_mao_custom.json`; a ligação com a imagem, em `gestos.json`. Coloque o arquivo de imagem em `imagens/` se ainda não existir e reinicie a detecção ao vivo para carregar a nova imagem.
 

@@ -19,6 +19,14 @@ def normalizar_mao(mao):
     return [[(ponto.x - wx) / escala, (ponto.y - wy) / escala] for ponto in mao]
 
 
+def ordenar_maos(maos, largura):
+    return sorted(maos, key=lambda mao: mao[0].x * largura)
+
+
+def normalizar_maos_detectadas(maos, largura):
+    return [normalizar_mao(mao) for mao in ordenar_maos(maos, largura)]
+
+
 def media_landmarks(amostras):
     if not amostras:
         return None
@@ -34,8 +42,44 @@ def media_landmarks(amostras):
     return resultado
 
 
+def media_multiplas_maos(amostras_por_frame):
+    if not amostras_por_frame:
+        return None
+
+    num_maos = len(amostras_por_frame[0])
+    resultado = []
+
+    for indice_mao in range(num_maos):
+        amostras_mao = [frame[indice_mao] for frame in amostras_por_frame]
+        resultado.append(media_landmarks(amostras_mao))
+
+    return resultado
+
+
 def distancia_landmarks(a, b):
     return sum(math.dist(ponto_a, ponto_b) for ponto_a, ponto_b in zip(a, b)) / len(a)
+
+
+def distancia_entre_maos(maos_vivas, maos_template):
+    if len(maos_vivas) != len(maos_template):
+        return float("inf")
+
+    distancias = [
+        distancia_landmarks(viva, modelo)
+        for viva, modelo in zip(maos_vivas, maos_template)
+    ]
+
+    return sum(distancias) / len(distancias)
+
+
+def maos_do_template(dados):
+    if "maos" in dados:
+        return dados["maos"]
+
+    if "landmarks" in dados:
+        return [dados["landmarks"]]
+
+    return None
 
 
 def carregar_templates():
@@ -53,11 +97,18 @@ def salvar_templates(templates):
         json.dump(templates, arquivo, ensure_ascii=False, indent=4)
 
 
-def salvar_template_gesto(nome, landmarks):
+def salvar_template_gesto(nome, template):
+    if isinstance(template, dict):
+        num_maos = template["num_maos"]
+        maos = template["maos"]
+    else:
+        num_maos = 1
+        maos = [template]
+
     templates = carregar_templates()
     templates[nome] = {
-        "num_maos": 1,
-        "landmarks": landmarks,
+        "num_maos": num_maos,
+        "maos": maos,
     }
     salvar_templates(templates)
 
@@ -78,7 +129,6 @@ def caminho_imagem_a_partir_do_nome(nome_arquivo):
 
 
 def resolver_arquivo_imagem(caminho):
-    """Aceita nome sem extensão e devolve caminho relativo do arquivo existente."""
     caminho = caminho_imagem_a_partir_do_nome(caminho)
     arquivo = Path(caminho)
 
@@ -111,21 +161,28 @@ def registrar_imagem_gesto(nome_gesto, nome_arquivo_imagem):
     return caminho_imagem
 
 
-def reconhecer_gesto_custom(maos):
-    if len(maos) != 1:
+def reconhecer_gesto_custom(maos, largura, altura):
+    if not maos:
         return None
 
     templates = carregar_templates()
-    mao_viva = normalizar_mao(maos[0])
+    maos_vivas = normalizar_maos_detectadas(maos, largura)
 
     melhor_nome = None
     melhor_distancia = float("inf")
 
     for nome, dados in templates.items():
-        if dados.get("num_maos", 1) != 1:
+        num_maos = dados.get("num_maos", 1)
+
+        if len(maos) != num_maos:
             continue
 
-        distancia = distancia_landmarks(mao_viva, dados["landmarks"])
+        maos_template = maos_do_template(dados)
+
+        if maos_template is None:
+            continue
+
+        distancia = distancia_entre_maos(maos_vivas, maos_template)
 
         if distancia < melhor_distancia:
             melhor_distancia = distancia

@@ -11,7 +11,12 @@ from config import (
     FRAMES_AMOSTRA_GRAVACAO,
     SEGUNDOS_ESPERA_GRAVACAO,
 )
-from gestos_custom import media_landmarks, normalizar_mao
+from gestos_custom import (
+    media_landmarks,
+    media_multiplas_maos,
+    normalizar_mao,
+    normalizar_maos_detectadas,
+)
 
 
 BaseOptions = mp.tasks.BaseOptions
@@ -22,7 +27,7 @@ RunningMode = mp.tasks.vision.RunningMode
 opcoes_maos = HandLandmarkerOptions(
     base_options=BaseOptions(model_asset_path=CAMINHO_MODELO_MAOS),
     running_mode=RunningMode.VIDEO,
-    num_hands=1,
+    num_hands=2,
 )
 
 
@@ -88,8 +93,9 @@ def coletar_template(servico, ao_atualizar=None):
 
         time.sleep(0.03)
 
-    amostras = []
-    frames_com_mao = 0
+    amostras_uma_mao = []
+    amostras_duas_maos = []
+    minimo_frames = FRAMES_AMOSTRA_GRAVACAO * FRACAO_FRAMES_COM_MAO
 
     for _ in range(FRAMES_AMOSTRA_GRAVACAO):
         frame, maos = servico.capturar_frame()
@@ -97,21 +103,32 @@ def coletar_template(servico, ao_atualizar=None):
         if frame is None:
             return None, "Não foi possível capturar da webcam."
 
+        _, largura, _ = frame.shape
+
         if len(maos) == 1:
-            frames_com_mao += 1
-            amostras.append(normalizar_mao(maos[0]))
+            amostras_uma_mao.append(normalizar_mao(maos[0]))
+        elif len(maos) == 2:
+            amostras_duas_maos.append(normalizar_maos_detectadas(maos, largura))
 
         time.sleep(0.03)
 
-    if frames_com_mao < FRAMES_AMOSTRA_GRAVACAO * FRACAO_FRAMES_COM_MAO:
-        return None, (
-            "Mão não detectada o tempo suficiente. "
-            "Mantenha uma mão visível e tente de novo."
-        )
+    if len(amostras_duas_maos) >= minimo_frames:
+        maos = media_multiplas_maos(amostras_duas_maos)
 
-    landmarks = media_landmarks(amostras)
+        if maos is None:
+            return None, "Não foi possível montar o gesto."
 
-    if landmarks is None:
-        return None, "Não foi possível montar o gesto."
+        return {"num_maos": 2, "maos": maos}, None
 
-    return landmarks, None
+    if len(amostras_uma_mao) >= minimo_frames:
+        landmarks = media_landmarks(amostras_uma_mao)
+
+        if landmarks is None:
+            return None, "Não foi possível montar o gesto."
+
+        return {"num_maos": 1, "maos": [landmarks]}, None
+
+    return None, (
+        "Mão não detectada o tempo suficiente. "
+        "Mantenha uma ou duas mãos visíveis e estáveis e tente de novo."
+    )

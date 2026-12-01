@@ -97,7 +97,7 @@ def reconhecer_gesto(maos, info_rosto, largura, altura):
 
 
     #2 - gestos customizados (somente uma mao; antes dos gestos fixos)
-    gesto_custom = reconhecer_gesto_custom(maos)
+    gesto_custom = reconhecer_gesto_custom(maos, largura, altura)
 
     if gesto_custom is not None:
         return gesto_custom
